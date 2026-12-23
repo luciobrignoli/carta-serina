@@ -42,5 +42,5 @@ F.unshift(['note.csv',T_.encode(c)],['note.gpx',T_.encode(g+'</gpx>')]);return z
 let pronto=null;
 $('lE').onclick=async()=>{const b=$('lE');try{if(!pronto){b.disabled=true;b.textContent='Preparo…';const d=new Date();pronto=new File([await pacchetto()],`note_carta_${d.getFullYear()}${f2(d.getMonth()+1)}${f2(d.getDate())}.zip`,{type:'application/zip'});b.disabled=false}
 if(navigator.canShare&&navigator.canShare({files:[pronto]})){try{await navigator.share({files:[pronto]})}catch(e){if(e.name==='NotAllowedError'){b.textContent='Pronto: tocchi per condividere';return}if(e.name!=='AbortError')throw e}}
-else{const a=document.createElement('a');a.href=URL.createObjectURL(pronto);a.download=pronto.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}catch(e){alert('Esportazione non riuscita.')}pronto=null;b.disabled=false;b.textContent='Esporta note e foto'};
+else{const a=document.createElement('a');a.href=URL.createObjectURL(pronto);a.download=pronto.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);if(ANDROID)alert('File salvato nella cartella Download del telefono.')}}catch(e){alert('Esportazione non riuscita.')}pronto=null;b.disabled=false;b.textContent='Esporta note e foto'};
 disegna();

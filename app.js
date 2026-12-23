@@ -1,5 +1,7 @@
 'use strict';
 const G={x0:555200,y1:5080800,r:.7,W:8786,H:13000},Z=5,$=i=>document.getElementById(i);
+// Chrome su Android dà la quota sull'ellissoide WGS84, iPhone sul livello del mare: qui il geoide è a +48 m (EGM2008)
+const ANDROID=/Android/.test(navigator.userAgent),GEOIDE=ANDROID&&/Chrome\//.test(navigator.userAgent)?48:0;
 // WGS84 -> UTM 32N
 function utm(la,lo){const a=6378137,f=1/298.257223563,e2=f*(2-f),k=.9996,R=Math.PI/180,p=la*R,l=(lo-9)*R,s=Math.sin(p),c=Math.cos(p),t=Math.tan(p),ep=e2/(1-e2),N=a/Math.sqrt(1-e2*s*s),T=t*t,C=ep*c*c,A=c*l,
 M=a*((1-e2/4-3*e2**2/64-5*e2**3/256)*p-(3*e2/8+3*e2**2/32+45*e2**3/1024)*Math.sin(2*p)+(15*e2**2/256+45*e2**3/1024)*Math.sin(4*p)-35*e2**3/3072*Math.sin(6*p));
@@ -14,11 +16,11 @@ new Ly('',{tileSize:256,minZoom:1,maxZoom:7,minNativeZoom:1,maxNativeZoom:5,boun
 map.setView(en(558280,5075330),4.25);
 let ultima=null,w=null,seg=false,dot,cir,ult=0;
 const say=(a,b)=>{$('alt').textContent=a;$('acc').textContent=b};
-function pos(p){const c=p.coords,[e,n]=utm(c.latitude,c.longitude),ll=en(e,n),rad=c.accuracy/G.r/2/2**Z;ult=Date.now();ultima={lat:c.latitude,lon:c.longitude,acc:c.accuracy,quota:c.altitude,qacc:c.altitudeAccuracy,t:ult};$('co').textContent=c.latitude.toFixed(5)+', '+c.longitude.toFixed(5);
+function pos(p){const c=p.coords,alt=c.altitude==null?null:c.altitude-GEOIDE,[e,n]=utm(c.latitude,c.longitude),ll=en(e,n),rad=c.accuracy/G.r/2/2**Z;ult=Date.now();ultima={lat:c.latitude,lon:c.longitude,acc:c.accuracy,quota:alt,qacc:c.altitudeAccuracy,t:ult};$('co').textContent=c.latitude.toFixed(5)+', '+c.longitude.toFixed(5);
 if(!dot){cir=L.circle(ll,{radius:rad,color:'#0a63d8',weight:1.5,fillOpacity:.13,interactive:false}).addTo(map);dot=L.marker(ll,{icon:L.divIcon({className:'pos',iconSize:[20,20]}),interactive:false}).addTo(map)}
 cir.setLatLng(ll).setRadius(rad);dot.setLatLng(ll);
 const dentro=B.contains(ll);if(seg&&dentro)map.setView(ll,Math.max(map.getZoom(),5));
-const q=c.altitude;say(q==null?'– m':Math.round(q)+' m',!dentro?'È fuori dalla carta':(q!=null&&c.altitudeAccuracy>=0&&c.altitudeAccuracy!=null?`quota ± ${Math.round(c.altitudeAccuracy)} m · `:'')+`posizione ± ${Math.round(c.accuracy)} m`);
+const q=alt;say(q==null?'– m':Math.round(q)+' m',!dentro?'È fuori dalla carta':(q!=null&&c.altitudeAccuracy>=0&&c.altitudeAccuracy!=null?`quota ± ${Math.round(c.altitudeAccuracy)} m · `:'')+`posizione ± ${Math.round(c.accuracy)} m`);
 if(!dentro)seg=false,$('bG').setAttribute('aria-pressed','false')}
 function err(e){if(e.code===1){say('– m','Posizione negata: la consenta nelle Impostazioni');ferma()}else if(!ult)say('– m','Cerco il segnale GPS…')}
 function avvia(){if(!navigator.geolocation)return say('– m','GPS non disponibile');say($('alt').textContent,'Cerco il segnale GPS…');w=navigator.geolocation.watchPosition(pos,err,{enableHighAccuracy:true,maximumAge:2000,timeout:60000})}
@@ -32,17 +34,21 @@ $('bS').onclick=()=>{vuole=!vuole;if(vuole)acceso();else{lock&&lock.release();lo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(vuole)acceso();if(w!=null){navigator.geolocation.clearWatch(w);avvia()}}});
 $('bL').onclick=()=>$('leg').classList.add('on');$('bC').onclick=()=>$('leg').classList.remove('on');
 // offline: scarica tutto e poi VERIFICA
-const NOME='carta-v6',BASE=['./','index.html','app.js','note.js','leaflet.js','leaflet.css','manifest.json','icona.png','legenda.webp','tiles.json'];
+const NOME='carta-v7',BASE=['./','index.html','app.js','note.js','leaflet.js','leaflet.css','manifest.json','icona.png','icona-192.png','legenda.webp','tiles.json'];
 const url=x=>new URL(x,location.href.split(/[?#]/)[0]).href,num=k=>+k.split('-v')[1]||0;
 async function scarica(nome,l,dico){const c=await caches.open(nome),ha=new Set((await c.keys()).map(r=>r.url)),m=l.filter(x=>!ha.has(url(x)));let i=0,f=l.length-m.length,no=null;
 await Promise.all([...Array(6)].map(async()=>{while(!no&&i<m.length)try{const x=m[i++],r=await fetch(x,{cache:'no-cache'});if(!r.ok)throw Error(x);await c.put(url(x),r);f++;if(!no)dico(Math.round(100*f/l.length))}catch(e){no=e}}));if(no)throw no;
 const k=new Set((await c.keys()).map(r=>r.url));if(!l.every(x=>k.has(url(x))))throw Error('incompleta');return c}
 function avviso(s,ms,tocco){const o=$('off');clearTimeout(avviso.t);o.style.display='';o.textContent=s;o.onclick=tocco||null;if(ms)avviso.t=setTimeout(()=>o.style.display='none',ms)}
+// Android: proposta di installazione, quando la carta è già pronta
+let pronta=false,invito=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();invito=e;proponi()});
+function proponi(){if(!pronta||!invito)return;avviso('✓ Pronta offline. Tocchi qui per installare l’app',20000,()=>{const e=invito;invito=null;$('off').style.display='none';if(e)e.prompt()})}
 async function offline(){if(!('serviceWorker'in navigator)||!window.caches)return avviso('Offline non disponibile qui');
 try{await navigator.serviceWorker.register('sw.js');navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
 const c=await scarica(NOME,[...BASE,...await T],p=>avviso(`Scarico la carta: ${p}%`));await c.put(url('pronta'),new Response('1'));
 for(const k of await caches.keys())if(/^carta-v\d+$/.test(k)&&num(k)<num(NOME))await caches.delete(k);
-avviso('✓ Pronta offline',6000)}
+avviso('✓ Pronta offline',6000);pronta=true;proponi()}
 catch(e){avviso('Carta non ancora completa: tocchi per riprovare',0,()=>{$('off').onclick=null;offline()})}}
 // aggiornamento: prima scarica tutta la versione nuova, poi la attiva. Le note non vengono toccate.
 const rete=async x=>{const r=await fetch(x,{cache:'no-cache'});if(!r.ok)throw Error(x);return r};
@@ -62,3 +68,7 @@ catch(e){avviso('Aggiornamento non riuscito: resta la versione attuale. Riprovi 
 finally{occupato=false;$('bA').setAttribute('aria-pressed','false')}}
 $('bA').onclick=aggiorna;
 offline().then(()=>online()).then(v=>$('bA').classList.toggle('nuovo',num(v)>num(NOME))).catch(()=>{});
+// Android: il tasto Indietro chiude il pannello aperto invece dell'app
+if(ANDROID){const P=['leg','ed','el'].map($),aperto=()=>P.some(p=>p.classList.contains('on')),segna=()=>history.pushState({pannello:1},'');
+new MutationObserver(()=>{const s=history.state&&history.state.pannello;if(aperto()&&!s)segna();else if(!aperto()&&s)history.back()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+addEventListener('popstate',async()=>{if(!aperto())return;if($('ed').classList.contains('on')){await $('eA').onclick();if($('ed').classList.contains('on'))segna()}else P.forEach(p=>p.classList.remove('on'))})}

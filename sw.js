@@ -1,4 +1,4 @@
-const N='carta-v8';
+const N='carta-v9';
 // Una versione è utilizzabile solo quando è completa (segno "pronta", scritto da app.js).
 // Finché la nuova non lo è, si continua a servire la precedente: l'app resta apribile senza rete.
 const SEGNO=new URL('pronta',self.registration.scope).href,num=k=>+k.split('-v')[1]||0;

@@ -1,0 +1,42 @@
+'use strict';
+const G={x0:555200,y1:5080800,r:.7,W:8786,H:13000},Z=5,$=i=>document.getElementById(i);
+// WGS84 -> UTM 32N
+function utm(la,lo){const a=6378137,f=1/298.257223563,e2=f*(2-f),k=.9996,R=Math.PI/180,p=la*R,l=(lo-9)*R,s=Math.sin(p),c=Math.cos(p),t=Math.tan(p),ep=e2/(1-e2),N=a/Math.sqrt(1-e2*s*s),T=t*t,C=ep*c*c,A=c*l,
+M=a*((1-e2/4-3*e2**2/64-5*e2**3/256)*p-(3*e2/8+3*e2**2/32+45*e2**3/1024)*Math.sin(2*p)+(15*e2**2/256+45*e2**3/1024)*Math.sin(4*p)-35*e2**3/3072*Math.sin(6*p));
+return[5e5+k*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep)*A**5/120),k*(M+N*t*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep)*A**6/720))]}
+const map=L.map('map',{crs:L.CRS.Simple,minZoom:1,maxZoom:7,zoomSnap:.25,zoomControl:false,attributionControl:false,maxBoundsViscosity:.8});
+const px=(x,y)=>map.unproject([x/2,y/2],Z),en=(e,n)=>px((e-G.x0)/G.r,(G.y1-n)/G.r);
+const B=L.latLngBounds(px(0,G.H),px(G.W,0));map.setMaxBounds(B.pad(.25));
+const VUOTO='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+const T=fetch('tiles.json').then(r=>r.json());
+T.then(l=>{const ok=new Set(l),Ly=L.TileLayer.extend({getTileUrl(c){const n=`t/${this._getZoomForUrl()}/${c.x}_${c.y}.webp`;return ok.has(n)?n:VUOTO}});
+new Ly('',{tileSize:256,minZoom:1,maxZoom:7,minNativeZoom:1,maxNativeZoom:5,bounds:B,noWrap:true,keepBuffer:3}).addTo(map)});
+map.setView(en(558280,5075330),4.25);
+let ultima=null,w=null,seg=false,dot,cir,ult=0;
+const say=(a,b)=>{$('alt').textContent=a;$('acc').textContent=b};
+function pos(p){const c=p.coords,[e,n]=utm(c.latitude,c.longitude),ll=en(e,n),rad=c.accuracy/G.r/2/2**Z;ult=Date.now();ultima={lat:c.latitude,lon:c.longitude,acc:c.accuracy,quota:c.altitude,qacc:c.altitudeAccuracy,t:ult};$('co').textContent=c.latitude.toFixed(5)+', '+c.longitude.toFixed(5);
+if(!dot){cir=L.circle(ll,{radius:rad,color:'#0a63d8',weight:1.5,fillOpacity:.13,interactive:false}).addTo(map);dot=L.marker(ll,{icon:L.divIcon({className:'pos',iconSize:[20,20]}),interactive:false}).addTo(map)}
+cir.setLatLng(ll).setRadius(rad);dot.setLatLng(ll);
+const dentro=B.contains(ll);if(seg&&dentro)map.setView(ll,Math.max(map.getZoom(),5));
+const q=c.altitude;say(q==null?'– m':Math.round(q)+' m',!dentro?'È fuori dalla carta':(q!=null&&c.altitudeAccuracy>=0&&c.altitudeAccuracy!=null?`quota ± ${Math.round(c.altitudeAccuracy)} m · `:'')+`posizione ± ${Math.round(c.accuracy)} m`);
+if(!dentro)seg=false,$('bG').setAttribute('aria-pressed','false')}
+function err(e){if(e.code===1){say('– m','Posizione negata: la consenta nelle Impostazioni');ferma()}else if(!ult)say('– m','Cerco il segnale GPS…')}
+function avvia(){if(!navigator.geolocation)return say('– m','GPS non disponibile');say($('alt').textContent,'Cerco il segnale GPS…');w=navigator.geolocation.watchPosition(pos,err,{enableHighAccuracy:true,maximumAge:2000,timeout:60000})}
+function ferma(){if(w!=null)navigator.geolocation.clearWatch(w);w=null;seg=false;$('bG').setAttribute('aria-pressed','false')}
+$('bG').onclick=()=>{seg=true;$('bG').setAttribute('aria-pressed','true');if(w==null)avvia();else if(dot&&B.contains(dot.getLatLng()))map.setView(dot.getLatLng(),Math.max(map.getZoom(),5))};
+map.on('dragstart',()=>{seg=false;$('bG').setAttribute('aria-pressed','false')});
+setInterval(()=>{if(w!=null&&ult&&Date.now()-ult>45000)$('acc').textContent=`Posizione di ${Math.round((Date.now()-ult)/60000)||1} min fa`},10000);
+let lock=null,vuole=false;
+async function acceso(){try{lock=await navigator.wakeLock.request('screen');$('bS').setAttribute('aria-pressed','true')}catch(e){vuole=false;$('bS').setAttribute('aria-pressed','false')}}
+$('bS').onclick=()=>{vuole=!vuole;if(vuole)acceso();else{lock&&lock.release();lock=null;$('bS').setAttribute('aria-pressed','false')}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(vuole)acceso();if(w!=null){navigator.geolocation.clearWatch(w);avvia()}}});
+$('bL').onclick=()=>$('leg').classList.add('on');$('bC').onclick=()=>$('leg').classList.remove('on');
+// offline: scarica tutto e poi VERIFICA
+const NOME='carta-v5',BASE=['./','index.html','app.js','note.js','leaflet.js','leaflet.css','manifest.json','icona.png','legenda.webp','tiles.json'];
+async function offline(){const o=$('off');if(!('serviceWorker'in navigator)||!window.caches){o.textContent='Offline non disponibile qui';return}
+try{await navigator.serviceWorker.register('sw.js');navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
+const l=[...BASE,...await T],c=await caches.open(NOME),ha=new Set((await c.keys()).map(r=>r.url)),u=x=>new URL(x,location.href).href,m=l.filter(x=>!ha.has(u(x)));let i=0,f=l.length-m.length;
+await Promise.all([...Array(6)].map(async()=>{while(i<m.length){const x=m[i++];const r=await fetch(x,{cache:'no-cache'});if(!r.ok)throw 0;await c.put(u(x),r);f++;o.textContent=`Scarico la carta: ${Math.round(100*f/l.length)}%`}}));
+const k=new Set((await c.keys()).map(r=>r.url));if(!l.every(x=>k.has(u(x))))throw 0;o.textContent='✓ Pronta offline';setTimeout(()=>o.style.display='none',6000)}
+catch(e){o.style.display='';o.textContent='Carta non ancora completa: tocchi per riprovare';o.onclick=()=>{o.onclick=null;offline()}}}
+offline();

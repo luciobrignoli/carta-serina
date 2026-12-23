@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Carta Serina">
+<meta name="theme-color" content="#f8f0de"><meta name="robots" content="noindex">
+<title>Carta dei sentieri – Costa Serina e Cornalba</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icona.png"><link rel="stylesheet" href="leaflet.css">
+<style>
+[hidden]{display:none!important}
+:root{--ink:#463830;--paper:#fcf5e6;--rule:#8b7763}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#f8f0de;color:var(--ink);font-family:Georgia,"Times New Roman",serif;overscroll-behavior:none}
+#map{position:fixed;inset:0;background:#f8f0de}
+.box{position:fixed;z-index:900;background:var(--paper);border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:-6px}
+#q{left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));padding:12px 18px 11px;min-width:150px}
+#q{min-width:210px}#q b{display:block;font-size:44px;line-height:1;font-weight:700;font-variant-numeric:lining-nums tabular-nums}
+#q span{display:block;font-size:14px;margin-top:5px}#q #co{font-variant-numeric:lining-nums tabular-nums}#q #co:empty{display:none}
+#off{left:calc(10px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));padding:11px 16px;font-size:15px;max-width:calc(100vw - 100px)}
+#btn{position:fixed;z-index:900;right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+button{font:inherit;color:var(--ink)}
+#btn button{width:58px;height:58px;background:var(--paper);border:2px solid var(--ink);border-radius:0;padding:0;font-size:13px;display:grid;place-items:center}
+#btn button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#btn svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8}
+#leg{position:fixed;inset:0;z-index:1000;background:var(--paper);display:none;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+#leg.on{display:block}#leg img{width:100%;max-width:640px;display:block;margin:0 auto 14px}#leg p{max-width:620px;margin:0 auto 12px;font-size:17px;line-height:1.45}
+#leg button{display:block;margin:18px auto;padding:13px 30px;background:var(--ink);color:var(--paper);border:0;font-size:17px}
+.leaflet-control-attribution{display:none}.pos{background:#0a63d8;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px #0a3a80}
+#bN{position:fixed;z-index:900;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));height:58px;padding:0 26px;background:var(--ink);color:var(--paper);border:0;font-size:18px;white-space:nowrap}
+#off{bottom:calc(82px + env(safe-area-inset-bottom))}
+.fg{position:fixed;inset:0;z-index:1000;background:var(--paper);display:none;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(18px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}.fg.on{display:block}.fg>*{max-width:620px;margin-left:auto;margin-right:auto}
+.fg h1{font-size:26px;margin-top:0;margin-bottom:6px}.fg p{font-size:16px;line-height:1.4;margin-top:0;margin-bottom:14px}
+.fg textarea{display:block;width:100%;min-height:130px;font:18px/1.4 Georgia,serif;color:var(--ink);background:#fffdf6;border:2px solid var(--ink);border-radius:0;padding:12px;margin-bottom:12px}
+.az{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.az button,.az label{flex:1 1 140px;min-height:52px;display:grid;place-items:center;border:2px solid var(--ink);background:transparent;font-size:17px;padding:8px 12px;text-align:center}.az .p{background:var(--ink);color:var(--paper)}.az input{position:absolute;opacity:0;width:1px;height:1px}
+.ft{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:14px}.ft img{width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--ink)}.ft div{position:relative}.ft div button{position:absolute;right:4px;top:4px;width:40px;height:40px;background:var(--paper);border:1px solid var(--ink);font-size:20px;padding:0}
+.vn{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--rule);padding:14px 0;font-size:17px}.vn img{width:72px;height:54px;object-fit:cover}.vn small{display:block;font-size:14px;margin-top:3px}.vn span{flex:1;min-width:0;overflow-wrap:anywhere}
+.nt{background:var(--paper);border:2.5px solid var(--ink);border-radius:50% 50% 50% 0;transform:rotate(-45deg)}.nt::after{content:"";position:absolute;inset:6px;background:var(--ink);border-radius:50%}
+</style></head><body>
+<div id="map"></div>
+<div id="q" class="box" role="status"><b id="alt">– m</b><span id="acc">Tocchi il mirino per la posizione</span><span id="co"></span></div>
+<div id="off" class="box" role="status">Preparo l’uso offline…</div>
+<button id="bN">＋ Nota qui</button>
+<div id="btn">
+<button id="bE" aria-label="Elenco delle note"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></svg></button>
+<button id="bL" aria-label="Legenda"><svg viewBox="0 0 24 24"><path d="M4 6h5M4 12h5M4 18h5M12 6h8M12 12h8M12 18h8"/></svg></button>
+<button id="bS" aria-label="Tieni lo schermo acceso" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></button>
+<button id="bG" aria-label="Mia posizione" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button></div>
+<div id="leg"><img src="legenda.webp" alt="Legenda della carta"><p>La quota è quella del GPS: può sbagliare di decine di metri, più del margine indicato. Il cerchio azzurro è l’incertezza della posizione.</p><p>I sentieri di Costa Serina, il 519A e il 519C sono ricavati da carte disegnate, non da tracce GPS. Una traccia sulla carta non garantisce che il sentiero sia percorribile.</p><p>Dove più percorsi coincidono prevale la strada, poi il sentiero CAI.</p><p>Le note restano solo su questo telefono: le esporti dopo ogni uscita.</p><p>In caso di emergenza: <a href="tel:112">112</a>.</p><button id="bC">Torna alla carta</button></div>
+<div id="ed" class="fg"><h1 id="eT">Nuova nota</h1><p id="eP"></p><textarea id="eX" aria-label="Testo della nota" placeholder="Bivio, fontana, tratto franato…"></textarea><div class="ft" id="eF"></div>
+<div class="az"><label>Scatta foto<input id="eS" type="file" accept="image/*" capture="environment"></label><label>Dalla libreria<input id="eL" type="file" accept="image/*" multiple></label></div>
+<div class="az"><button id="eA">Annulla</button><button id="eK" class="p">Salva nota</button></div><div class="az"><button id="eD" hidden>Elimina nota</button></div></div>
+<div id="el" class="fg"><h1>Le mie note</h1><p id="lP"></p><div class="az"><button id="lE" class="p">Esporta note e foto</button><button id="lC">Torna alla carta</button></div><div id="lL"></div></div>
+<script src="leaflet.js"></script><script src="app.js"></script><script src="note.js"></script></body></html>

@@ -20,6 +20,7 @@ button{font:inherit;color:var(--ink)}
 #btn button{width:58px;height:58px;background:var(--paper);border:2px solid var(--ink);border-radius:0;padding:0;font-size:13px;display:grid;place-items:center}
 #btn button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 #btn svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8}
+#bA{position:relative}#bA.nuovo::after{content:"";position:absolute;right:6px;top:6px;width:12px;height:12px;border-radius:50%;background:#c42022}
 #leg{position:fixed;inset:0;z-index:1000;background:var(--paper);display:none;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
 #leg.on{display:block}#leg img{width:100%;max-width:640px;display:block;margin:0 auto 14px}#leg p{max-width:620px;margin:0 auto 12px;font-size:17px;line-height:1.45}
 #leg button{display:block;margin:18px auto;padding:13px 30px;background:var(--ink);color:var(--paper);border:0;font-size:17px}
@@ -41,6 +42,7 @@ button{font:inherit;color:var(--ink)}
 <div id="btn">
 <button id="bE" aria-label="Elenco delle note"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></svg></button>
 <button id="bL" aria-label="Legenda"><svg viewBox="0 0 24 24"><path d="M4 6h5M4 12h5M4 18h5M12 6h8M12 12h8M12 18h8"/></svg></button>
+<button id="bA" aria-label="Aggiorna l’app" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 3v5h-5"/></svg></button>
 <button id="bS" aria-label="Tieni lo schermo acceso" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></button>
 <button id="bG" aria-label="Mia posizione" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button></div>
 <div id="leg"><img src="legenda.webp" alt="Legenda della carta"><p>La quota è quella del GPS: può sbagliare di decine di metri, più del margine indicato. Il cerchio azzurro è l’incertezza della posizione.</p><p>I sentieri di Costa Serina, il 519A e il 519C sono ricavati da carte disegnate, non da tracce GPS. Una traccia sulla carta non garantisce che il sentiero sia percorribile.</p><p>Dove più percorsi coincidono prevale la strada, poi il sentiero CAI.</p><p>Le note restano solo su questo telefono: le esporti dopo ogni uscita.</p><p>In caso di emergenza: <a href="tel:112">112</a>.</p><button id="bC">Torna alla carta</button></div>

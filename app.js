@@ -32,11 +32,33 @@ $('bS').onclick=()=>{vuole=!vuole;if(vuole)acceso();else{lock&&lock.release();lo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(vuole)acceso();if(w!=null){navigator.geolocation.clearWatch(w);avvia()}}});
 $('bL').onclick=()=>$('leg').classList.add('on');$('bC').onclick=()=>$('leg').classList.remove('on');
 // offline: scarica tutto e poi VERIFICA
-const NOME='carta-v5',BASE=['./','index.html','app.js','note.js','leaflet.js','leaflet.css','manifest.json','icona.png','legenda.webp','tiles.json'];
-async function offline(){const o=$('off');if(!('serviceWorker'in navigator)||!window.caches){o.textContent='Offline non disponibile qui';return}
+const NOME='carta-v6',BASE=['./','index.html','app.js','note.js','leaflet.js','leaflet.css','manifest.json','icona.png','legenda.webp','tiles.json'];
+const url=x=>new URL(x,location.href.split(/[?#]/)[0]).href,num=k=>+k.split('-v')[1]||0;
+async function scarica(nome,l,dico){const c=await caches.open(nome),ha=new Set((await c.keys()).map(r=>r.url)),m=l.filter(x=>!ha.has(url(x)));let i=0,f=l.length-m.length,no=null;
+await Promise.all([...Array(6)].map(async()=>{while(!no&&i<m.length)try{const x=m[i++],r=await fetch(x,{cache:'no-cache'});if(!r.ok)throw Error(x);await c.put(url(x),r);f++;if(!no)dico(Math.round(100*f/l.length))}catch(e){no=e}}));if(no)throw no;
+const k=new Set((await c.keys()).map(r=>r.url));if(!l.every(x=>k.has(url(x))))throw Error('incompleta');return c}
+function avviso(s,ms,tocco){const o=$('off');clearTimeout(avviso.t);o.style.display='';o.textContent=s;o.onclick=tocco||null;if(ms)avviso.t=setTimeout(()=>o.style.display='none',ms)}
+async function offline(){if(!('serviceWorker'in navigator)||!window.caches)return avviso('Offline non disponibile qui');
 try{await navigator.serviceWorker.register('sw.js');navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
-const l=[...BASE,...await T],c=await caches.open(NOME),ha=new Set((await c.keys()).map(r=>r.url)),u=x=>new URL(x,location.href).href,m=l.filter(x=>!ha.has(u(x)));let i=0,f=l.length-m.length;
-await Promise.all([...Array(6)].map(async()=>{while(i<m.length){const x=m[i++];const r=await fetch(x,{cache:'no-cache'});if(!r.ok)throw 0;await c.put(u(x),r);f++;o.textContent=`Scarico la carta: ${Math.round(100*f/l.length)}%`}}));
-const k=new Set((await c.keys()).map(r=>r.url));if(!l.every(x=>k.has(u(x))))throw 0;o.textContent='✓ Pronta offline';setTimeout(()=>o.style.display='none',6000)}
-catch(e){o.style.display='';o.textContent='Carta non ancora completa: tocchi per riprovare';o.onclick=()=>{o.onclick=null;offline()}}}
-offline();
+const c=await scarica(NOME,[...BASE,...await T],p=>avviso(`Scarico la carta: ${p}%`));await c.put(url('pronta'),new Response('1'));
+for(const k of await caches.keys())if(/^carta-v\d+$/.test(k)&&num(k)<num(NOME))await caches.delete(k);
+avviso('✓ Pronta offline',6000)}
+catch(e){avviso('Carta non ancora completa: tocchi per riprovare',0,()=>{$('off').onclick=null;offline()})}}
+// aggiornamento: prima scarica tutta la versione nuova, poi la attiva. Le note non vengono toccate.
+const rete=async x=>{const r=await fetch(x,{cache:'no-cache'});if(!r.ok)throw Error(x);return r};
+const online=async()=>{const m=(await(await rete('sw.js')).text()).match(/carta-v\d+/);if(!m)throw Error('versione');return m[0]};
+let occupato=false;
+async function aggiorna(){if(occupato||!('serviceWorker'in navigator)||!window.caches)return;occupato=true;$('bA').setAttribute('aria-pressed','true');
+try{avviso('Cerco aggiornamenti…');let v;try{v=await online()}catch(e){return avviso('Senza rete non posso cercare aggiornamenti',6000)}
+if(num(v)<=num(NOME)){$('bA').classList.remove('nuovo');return avviso(`✓ Ha già l’ultima versione (${num(NOME)})`,6000)}
+if(!confirm(`È disponibile la versione ${num(v)}. Scarico circa 20 MB: meglio con il Wi-Fi. Le note restano. Aggiorno ora?`))return avviso('Aggiornamento rimandato',4000);
+await caches.delete(v);const a=await(await rete('app.js')).text(),b=a.match(/BASE=(\[[^\]]*\])/);if(!a.includes(v)||!b)throw Error('pubblicazione in corso');
+const c=await scarica(v,[...new Set([...JSON.parse(b[1].replace(/'/g,'"')),...await(await rete('tiles.json')).json()])],p=>avviso(`Scarico la versione ${num(v)}: ${p}%`));
+if(!(await(await c.match(url('app.js'))).text()).includes(v))throw Error('versioni miste');
+await c.put(url('pronta'),new Response('1'));
+const g=await navigator.serviceWorker.register('sw.js');await g.update();for(let i=0;i<40&&(g.installing||g.waiting);i++)await new Promise(r=>setTimeout(r,250));
+location.reload()}
+catch(e){avviso('Aggiornamento non riuscito: resta la versione attuale. Riprovi più tardi.',8000)}
+finally{occupato=false;$('bA').setAttribute('aria-pressed','false')}}
+$('bA').onclick=aggiorna;
+offline().then(()=>online()).then(v=>$('bA').classList.toggle('nuovo',num(v)>num(NOME))).catch(()=>{});

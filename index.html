@@ -2,50 +2,54 @@
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Carta Serina">
-<meta name="theme-color" content="#f8f0de"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex">
 <title>Carta dei sentieri – Costa Serina e Cornalba</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icona.png"><link rel="stylesheet" href="leaflet.css">
 <style>
 [hidden]{display:none!important}
-:root{--ink:#463830;--paper:#fcf5e6;--rule:#8b7763}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}html,body{margin:0;height:100%;background:#f8f0de;color:var(--ink);font-family:Georgia,"Times New Roman",serif;overscroll-behavior:none}
-#map{position:fixed;inset:0;background:#f8f0de}
-.box{position:fixed;z-index:900;background:var(--paper);border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:-6px}
-#q{left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));padding:12px 18px 11px;min-width:150px}
-#q{min-width:210px}#q b{display:block;font-size:44px;line-height:1;font-weight:700;font-variant-numeric:lining-nums tabular-nums}
-#q span{display:block;font-size:14px;margin-top:5px}#q #co{font-variant-numeric:lining-nums tabular-nums}#q #co:empty{display:none}
-#off{left:calc(10px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));padding:11px 16px;font-size:15px;max-width:calc(100vw - 100px)}
-#btn{position:fixed;z-index:900;right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
-button{font:inherit;color:var(--ink)}
-#btn button{width:58px;height:58px;background:var(--paper);border:2px solid var(--ink);border-radius:0;padding:0;font-size:13px;display:grid;place-items:center}
-#btn button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-#btn svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8}
-#bA{position:relative}#bA.nuovo::after{content:"";position:absolute;right:6px;top:6px;width:12px;height:12px;border-radius:50%;background:#c42022}
-#leg{position:fixed;inset:0;z-index:1000;background:var(--paper);display:none;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
-#leg.on{display:block}#leg img{width:100%;max-width:640px;display:block;margin:0 auto 14px}#leg img.g{width:200%;max-width:none}#leg p{max-width:620px;margin:0 auto 12px;font-size:17px;line-height:1.45}
-#leg h2{max-width:620px;margin:22px auto 8px;font-size:21px}#leg ul{max-width:620px;margin:0 auto;padding-left:20px;box-sizing:border-box}#leg li{margin:0 0 9px;font-size:16px;line-height:1.45}#leg button{display:block;margin:18px auto;padding:13px 30px;background:var(--ink);color:var(--paper);border:0;font-size:17px}
-.leaflet-control-attribution{display:none}.pos{background:#0a63d8;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px #0a3a80}
-#bN{position:fixed;z-index:900;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));height:58px;padding:0 26px;background:var(--ink);color:var(--paper);border:0;font-size:18px;white-space:nowrap}
-#off{bottom:calc(82px + env(safe-area-inset-bottom))}
-.fg{position:fixed;inset:0;z-index:1000;background:var(--paper);display:none;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(18px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}.fg.on{display:block}.fg>*{max-width:620px;margin-left:auto;margin-right:auto}
-.fg h1{font-size:26px;margin-top:0;margin-bottom:6px}.fg p{font-size:16px;line-height:1.4;margin-top:0;margin-bottom:14px}
-.fg textarea{display:block;width:100%;min-height:130px;font:18px/1.4 Georgia,serif;color:var(--ink);background:#fffdf6;border:2px solid var(--ink);border-radius:0;padding:12px;margin-bottom:12px}
-.az{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.az button,.az label{flex:1 1 140px;min-height:52px;display:grid;place-items:center;border:2px solid var(--ink);background:transparent;font-size:17px;padding:8px 12px;text-align:center}.az .p{background:var(--ink);color:var(--paper)}.az input{position:absolute;opacity:0;width:1px;height:1px}
-.ft{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:14px}.ft img{width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--ink)}.ft div{position:relative}.ft div button{position:absolute;right:4px;top:4px;width:40px;height:40px;background:var(--paper);border:1px solid var(--ink);font-size:20px;padding:0}
-.vn{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--rule);padding:14px 0;font-size:17px}.vn img{width:72px;height:54px;object-fit:cover}.vn small{display:block;font-size:14px;margin-top:3px}.vn span{flex:1;min-width:0;overflow-wrap:anywhere}
-.nt{background:none;border:0}.nt i{position:absolute;inset:0;transform:scale(var(--k,1));transform-origin:13px 31.4px;transition:transform .15s}.nt i::before{content:"";position:absolute;inset:0;background:#d3161c;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--ink);border-radius:50% 50% 50% 0;transform:rotate(-45deg)}.nt i::after{content:"";position:absolute;inset:8px;background:#fff;border-radius:50%}
-@media(max-height:380px){#btn{gap:6px}#btn button{height:46px}}
+:root{--ink:#16211c;--mut:#55615b;--paper:#fff;--rule:#e3e7e5;--soft:#eef2f0;--acc:#16211c;--rosso:#c8171d;--gps:#0a63d8;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--barra:68px;--testa:64px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:var(--ink)}button:focus-visible,label:focus-within,a:focus-visible{outline:3px solid var(--gps);outline-offset:2px}
+#map{position:fixed;inset:0;background:#fff}
+#q{position:fixed;z-index:900;left:0;right:0;top:0;background:#fff;box-shadow:0 1px 0 var(--rule),0 4px 14px rgba(20,35,28,.1);padding:calc(9px + var(--st)) calc(18px + var(--sr)) 9px calc(18px + var(--sl));min-height:calc(var(--testa) + var(--st));display:flex;align-items:center;justify-content:space-between;gap:16px}
+#q b{font-size:38px;line-height:1.1;font-weight:700;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#q div{text-align:right;font-size:14px;line-height:1.35;font-weight:500;color:var(--mut);font-variant-numeric:tabular-nums}#q span{display:block}#q #co:empty{display:none}
+#off{position:fixed;z-index:900;left:50%;transform:translateX(-50%);top:calc(var(--testa) + var(--st) + 12px);width:max-content;max-width:calc(100vw - 32px - var(--sl) - var(--sr));background:#fff;border-radius:18px;padding:10px 16px;font-size:14px;line-height:1.35;font-weight:600;box-shadow:0 3px 14px rgba(20,35,28,.24)}
+#btn{position:fixed;z-index:900;left:0;right:0;bottom:0;display:flex;background:#fff;box-shadow:0 -1px 0 var(--rule),0 -4px 14px rgba(20,35,28,.1);padding:5px calc(6px + var(--sr)) calc(5px + var(--sb)) calc(6px + var(--sl));min-height:calc(var(--barra) + var(--sb))}
+#btn button{position:relative;flex:1;min-width:0;border:0;background:none;border-radius:14px;padding:4px 2px;font-size:12px;font-weight:600;color:#33403a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#btn button[aria-pressed=true]{background:var(--acc);color:#fff}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bA.nuovo::after{content:"";position:absolute;left:calc(50% + 9px);top:5px;width:12px;height:12px;border-radius:50%;background:var(--rosso);border:2px solid #fff}
+#bG,#bN{position:fixed;z-index:900;right:calc(16px + var(--sr));height:56px;border:0;border-radius:18px}
+#bG{bottom:calc(var(--barra) + var(--sb) + 82px);width:56px;padding:0;display:grid;place-items:center;background:#fff;color:var(--gps);box-shadow:0 4px 16px rgba(20,35,28,.26)}#bG svg{width:28px;height:28px}#bG[aria-pressed=true]{background:var(--gps);color:#fff}
+#bN{bottom:calc(var(--barra) + var(--sb) + 14px);padding:0 22px;background:var(--acc);color:#fff;font-size:17px;font-weight:650;white-space:nowrap;box-shadow:0 6px 18px rgba(20,35,28,.35)}
+.leaflet-control-attribution{display:none}.pos{background:var(--gps);border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px #0a3a80,0 2px 8px rgba(0,0,0,.35)}
+#leg,.fg{position:fixed;inset:0;z-index:1000;background:#fff;display:none;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(20px + var(--st)) calc(18px + var(--sr)) calc(28px + var(--sb)) calc(18px + var(--sl))}#leg.on,.fg.on{display:block}
+#leg>*,.fg>*{max-width:620px;margin-left:auto;margin-right:auto}
+#leg img{width:100%;max-width:640px;display:block;margin:0 auto 14px}#leg img.g{width:200%;max-width:none}
+#leg p,.fg p{font-size:16px;line-height:1.5;margin-top:0;margin-bottom:13px;color:#33403a}#leg a{color:var(--gps);font-weight:650}
+#leg h2,.fg h1{letter-spacing:-.02em;font-weight:750}#leg h2{margin-top:24px;margin-bottom:10px;font-size:23px}.fg h1{font-size:30px;margin-top:0;margin-bottom:6px}
+#leg ul{margin-top:0;margin-bottom:0;padding-left:20px}#leg li{margin:0 0 9px;font-size:15.5px;line-height:1.5;color:#33403a}#leg li::marker{color:var(--acc)}
+#leg button{display:block;margin-top:22px;margin-bottom:0;width:100%;min-height:54px;background:var(--acc);color:#fff;border:0;border-radius:16px;font-size:17px;font-weight:650}
+.fg textarea{display:block;width:100%;min-height:140px;font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#f6f8f7;border:1.5px solid #8b9791;border-radius:16px;padding:14px;margin-bottom:12px}.fg textarea:focus{outline:0;border-color:var(--gps);box-shadow:0 0 0 2px var(--gps)}
+.az{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.az button,.az label{flex:1 1 140px;min-height:54px;display:grid;place-items:center;border:0;border-radius:16px;background:var(--soft);font-size:16.5px;font-weight:600;padding:8px 12px;text-align:center}.az .p{background:var(--acc);color:#fff}.az #eD{background:#fff;color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}.az input{position:absolute;opacity:0;width:1px;height:1px}
+button:disabled{opacity:.55}
+.ft{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:14px}.ft img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block}.ft div{position:relative}.ft div button{position:absolute;right:6px;top:6px;width:44px;height:44px;background:#fff;border:0;border-radius:50%;font-size:20px;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.vn{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--rule);padding:15px 0;font-size:17px;font-weight:550}.vn img{width:76px;height:58px;object-fit:cover;border-radius:12px}.vn small{display:block;font-size:14px;font-weight:450;color:var(--mut);margin-top:3px}.vn span{flex:1;min-width:0;overflow-wrap:anywhere}
+.nt{background:none;border:0}.nt i{position:absolute;inset:0;transform:scale(var(--k,1));transform-origin:13px 31.4px;transition:transform .15s}.nt i::before{content:"";position:absolute;inset:0;background:var(--rosso);border:2px solid #fff;box-shadow:0 0 0 1px rgba(22,33,28,.55),0 2px 6px rgba(0,0,0,.4);border-radius:50% 50% 50% 0;transform:rotate(-45deg)}.nt i::after{content:"";position:absolute;inset:8px;background:#fff;border-radius:50%}
+@media(max-height:430px){:root{--barra:48px;--testa:48px}#q{padding-top:calc(4px + var(--st));padding-bottom:4px}#q b{font-size:30px}#q div{display:flex;gap:14px}#btn button{flex-direction:row;gap:7px;font-size:13px}#btn svg{width:22px;height:22px}#bA.nuovo::after{left:calc(50% - 34px);top:3px}#bG{bottom:calc(var(--barra) + var(--sb) + 14px);right:calc(166px + var(--sr))}}
 </style></head><body>
 <div id="map"></div>
-<div id="q" class="box"><b id="alt">– m</b><span id="acc">Tocchi il mirino per la posizione</span><span id="co"></span></div>
-<div id="off" class="box" role="status">Preparo l’uso offline…</div>
+<div id="q"><b id="alt">– m</b><div><span id="acc">Tocchi il mirino per la posizione</span><span id="co"></span></div></div>
+<div id="off" role="status">Preparo l’uso offline…</div>
+<button id="bG" aria-label="Mia posizione" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
 <button id="bN">＋ Nota qui</button>
 <div id="btn">
-<button id="bE" aria-label="Elenco delle note"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></svg></button>
-<button id="bL" aria-label="Legenda"><svg viewBox="0 0 24 24"><path d="M4 6h5M4 12h5M4 18h5M12 6h8M12 12h8M12 18h8"/></svg></button>
-<button id="bA" aria-label="Aggiorna l’app" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 3v5h-5"/></svg></button>
-<button id="bS" aria-label="Tieni lo schermo acceso" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></button>
-<button id="bG" aria-label="Mia posizione" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button></div>
+<button id="bE" aria-label="Note: elenco"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></svg>Note</button>
+<button id="bL" aria-label="Legenda"><svg viewBox="0 0 24 24"><path d="M4 6h5M4 12h5M4 18h5M12 6h8M12 12h8M12 18h8"/></svg>Legenda</button>
+<button id="bA" aria-label="Aggiorna l’app" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 3v5h-5"/></svg>Aggiorna</button>
+<button id="bS" aria-label="Schermo sempre acceso" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Schermo</button></div>
 <div id="leg"><img src="legenda.webp" alt="Legenda della carta"><p>Tocchi la legenda per ingrandirla.</p><p><b>Quota.</b> Il numero in alto è l’altezza sul livello del mare nel punto in cui si trova. La calcola il GPS del telefono ed è indicativa: può sbagliare di qualche decina di metri. Per una quota sicura guardi i numeri stampati sulla carta.</p><p><b>Posizione.</b> Il cerchio azzurro mostra quanto è precisa: più è piccolo, più la posizione è affidabile.</p><p>I sentieri seguono i tracciati di OpenStreetMap. Una traccia sulla carta non garantisce che il sentiero sia percorribile.</p><p>Dove più percorsi coincidono prevale il sentiero CAI, poi i sentieri colorati, poi tutto il resto, strade comprese. Più sentieri colorati sullo stesso tratto hanno i colori alternati.</p><p>Le note restano solo su questo telefono: le esporti dopo ogni uscita.</p><p>In caso di emergenza: <a href="tel:112">112</a>.</p><h2>Fonti</h2><ul>
 <li><b>Carte comunali:</b> Comune di Costa Serina, carta dei sentieri 2010 e pieghevole con cartina dei sentieri 2024. Da qui vengono i sette sentieri colorati, con il ramo Blu del Nespello e il ramo Verde di Labiol.</li>
 <li><b>Tracciati dei sentieri:</b> © OpenStreetMap contributors, licenza ODbL, estratto Geofabrik del 22/12/2026.</li>

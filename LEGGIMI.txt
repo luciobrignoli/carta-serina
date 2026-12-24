@@ -1,6 +1,6 @@
 Carta dei sentieri - Costa Serina e Cornalba
 Sito statico: pubblicare l'intera cartella su un indirizzo HTTPS (es. GitHub Pages). File iniziale: index.html
-Per aggiornare la carta: rigenerare t/ e tiles.json e cambiare il nome "carta-v10" sia in app.js sia in sw.js.
+Per aggiornare la carta: rigenerare t/ e tiles.json e cambiare il nome "carta-v11" sia in app.js sia in sw.js.
 Fonti: Regione Lombardia (CTR, DBT, DTM 5x5, REL, SIVASP); CAI Bergamo, IODL 2.0 (https://www.caibergamo.it/iodl);
 Sentieri: © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright), estratto Geofabrik del 22/12/2026;
 Comune di Costa Serina, carte dei sentieri 2010 e 2024 (diritti riservati: verificare il consenso prima di diffondere).

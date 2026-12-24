@@ -36,7 +36,7 @@ $('bS').onclick=()=>{vuole=!vuole;if(vuole)acceso();else{lock&&lock.release();lo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(vuole)acceso();if(w!=null){navigator.geolocation.clearWatch(w);avvia()}}});
 $('bL').onclick=()=>$('leg').classList.add('on');$('bC').onclick=()=>$('leg').classList.remove('on');
 // offline: scarica tutto e poi VERIFICA
-const NOME='carta-v10',BASE=['./','index.html','app.js','note.js','leaflet.js','leaflet.css','manifest.json','icona.png','icona-192.png','legenda.webp','tiles.json'];
+const NOME='carta-v11',BASE=['./','index.html','app.js','note.js','leaflet.js','leaflet.css','manifest.json','icona.png','icona-192.png','legenda.webp','tiles.json'];
 const url=x=>new URL(x,location.href.split(/[?#]/)[0]).href,num=k=>+k.split('-v')[1]||0;
 async function scarica(nome,l,dico){const c=await caches.open(nome),ha=new Set((await c.keys()).map(r=>r.url)),m=l.filter(x=>!ha.has(url(x)));let i=0,f=l.length-m.length,no=null;
 await Promise.all([...Array(6)].map(async()=>{while(!no&&i<m.length)try{const x=m[i++],r=await fetch(x,{cache:'no-cache'});if(!r.ok)throw Error(x);await c.put(url(x),r);f++;if(!no)dico(Math.round(100*f/l.length))}catch(e){no=e}}));if(no)throw no;
